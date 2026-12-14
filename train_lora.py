@@ -140,7 +140,6 @@ def main():
 
     # 模型
     model = timm.create_model(args.model, pretrained=True, num_classes=args.num_classes)
-    model.to(device)
 
     # 三种模式的参数开关
     if args.mode == "full":
@@ -155,6 +154,9 @@ def main():
         # 分类头始终可训练
         for p in model.head.parameters():
             p.requires_grad = True
+
+    # 注入 LoRA 会新建参数，必须在注入之后再搬到 GPU
+    model.to(device)
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
